@@ -103,13 +103,39 @@ See [the main `maup` documentation page](https://github.com/mggg/maup/blob/maste
 
 ## Creating a `Partition` with the real-life assignment
 
-Now we are ready to use this assignment in GerryChain. We'll start by loading in
-our Graph from a pre-saved JSON file:
+Now we are ready to use this assignment in GerryChain. We'll start by building the GerryChain 
+Graph object that records adjacency information between our basic units:
 
 ```python
 >>> from gerrychain import Graph, Partition
->>> graph = Graph.from_json("./Block_Groups/BG25.json")
+>>> graph = Graph.from_geodataframe(units)
 ```
+
+Each node of this graph represents one basic unit, and the node contains all the information about that unit 
+that was contained in the GeoDataFrame for the units.  For example, here is the first node in the graph:
+
+```python
+>>> graph.nodes[0]
+{'boundary_node': False,
+ 'area': 1054008.1312116182,
+ 'STATEFP': '25',
+ 'COUNTYFP': '027',
+ 'TRACTCE': '728200',
+ 'BLKGRPCE': '3',
+ 'GEOID': '250277282003',
+ 'NAMELSAD': 'Block Group 3',
+ 'MTFCC': 'G5030',
+ 'FUNCSTAT': 'S',
+ 'ALAND': 1053449,
+ 'AWATER': 0,
+ 'INTPTLAT': '+42.3265093',
+ 'INTPTLON': '-071.8222284',
+ 'geometry': <POLYGON ((266928.583 4690481.844, 266939.466 4690590.763, 266943.373 469063...>,
+ 'SENDIST': 33}
+
+```
+
+
 
 In order to get this assignment onto the graph, we need to match the nodes of
 our graph to the geometries in `units` by their GEOIDs. We can use the `graph`
