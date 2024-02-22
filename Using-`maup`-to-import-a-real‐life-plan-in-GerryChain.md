@@ -124,9 +124,9 @@ For larger GeoDataFrames, building this Graph object can take awhile!  Once you 
 ```python
 >>> graph.to_json("./BG_graph.json")
 ```
-Then you can read it in again later as
+Then you can read it in again later using:
 ```python
-graph = Graph.from_json("./BG_graph.json")
+>>> graph = Graph.from_json("./BG_graph.json")
 ```
 
 Each node of this graph represents one basic unit, and the node contains all the information about that unit 
