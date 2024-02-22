@@ -153,18 +153,18 @@ that was contained in the GeoDataFrame for the units.  For example, here is the 
 
 ```
 
-**Side note:** If we happened to have a preexisting unit graph and we needed to add the district assignments
-to the nodes of the graph, we would need to match the nodes of
-our graph to the geometries in `units` by their GEOIDs. We could use the Graph
-object's `.join()` method to do this matching automatically:
+_**Side note:** If we happened to have a preexisting unit graph and we needed to add the district assignments_
+_to the nodes of the graph, we would need to match the nodes of_
+_our graph to the geometries in `units` by their GEOIDs. We could use the Graph_
+_object's `.join()` method to do this matching automatically:_
 
 ```python
 >>> graph.join(units, columns=["SENDIST"], left_index="GEOID10", right_index="GEOID10")
 ```
 
-The `left_index` and `right_index` arguments tell the `.join()` method to use
-the `GEOID` node attribute and the `GEOID` column of `units` to match the
-records in `units` to the nodes of our graph.
+_The `left_index` and `right_index` arguments tell the `.join()` method to use_
+_the `GEOID` node attribute and the `GEOID` column of `units` to match the_
+_records in `units` to the nodes of our graph._
 
 Now we use the Graph node attribute called `SENDIST` to create a
 Partition:
