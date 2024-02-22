@@ -52,41 +52,39 @@ Now we'll use `maup.assign` to get an assignment from units to districts:
 
 ```python
 >>> assignment = maup.assign(units, districts)
----------------------------------------------------------------------------
-
-TypeError                                 Traceback (most recent call last)
-
-<ipython-input-4-23d58953eccb> in <module>
-----> 1 assignment = maup.assign(units, districts)
-
-
-crs.py in wrapped(*args, **kwargs)
-      9             raise TypeError(
-     10                 "the source and target geometries must have the same CRS. {} {}".format(
----> 11                     geoms1.crs, geoms2.crs
-     12                 )
-     13             )
-
-
-TypeError: the source and target geometries must have the same CRS. {'proj': 'aea', 'lat_1': 29.5, 'lat_2': 45.5,'lat_0': 37.5, 'lon_0': -96, 'x_0': 0, 'y_0': 0, 'ellps': 'GRS80', 'units': 'm', 'no_defs': True} {'init':'epsg:4269'}
 ```
-
-Oh no! ❌ This error is telling us that the coordinates in our `units` and our
-`districts` are stored in different coordinate reference systems (different
-projections). We can fix this by setting the `units` CRS to match the
-`districts` CRS:
+Note that this produces a warning message something like the following:
 
 ```python
->>> units.to_crs(districts.crs, inplace=True)
+---------------------------------------------------------------------------
+
+
+Geometry is in a geographic CRS. Results from 'area' are likely incorrect. Use 'GeoSeries.to_crs()' to re-project geometries to a projected CRS before this operation.
+
+  df = df[df.area > area_cutoff].reset_index(drop=True)
+UserWarning: Geometry is in a geographic CRS. Results from 'area' are likely incorrect. Use 'GeoSeries.to_crs()' to re-project geometries to a projected CRS before this operation.
+
+  geometries = geometries[geometries.area > area_cutoff]
+Geometry is in a geographic CRS. Results from 'area' are likely incorrect. Use 'GeoSeries.to_crs()' to re-project geometries to a projected CRS before this operation.
+
+  return assign_to_max(intersections(sources, targets, area_cutoff=0).area)
+
 ```
 
-Now let's try again:
+This is because shapefiles from the Census Bureau all use a ``geographic" coordinate projection, using latitude/longitude coordinates to represent the locations of points.  These coordinates are too coarse for many geometric operations (e.g., accurate computations of lengths and areas), so it is recommended (but not required!) to convert to a "non-geographic" coordinate projection better suited for such computations.  One option is to reproject to a suitable UTM (Universal Transverse Mercator) projection via 
+
+```python
+>>> districts = districts.to_crs(districts.estimate_utm_crs())
+>>> units = units.to_crs(units.estimate_utm_crs())
+```
+
+Now let's repeat the `maup.assign` command:
 
 ```python
 >>> assignment = maup.assign(units, districts)
 ```
 
-Yay! 🎉 It worked!
+Now it runs without producing the warning message! 🎉 
 
 Let's use the [pandas](http://pandas.pydata.org/) `.isna()` method to see if we
 have any units that could not be assigned to districts:
@@ -100,7 +98,8 @@ This means that every unit was successfully assigned. If our basic units were
 too large to get a meaningful assignment, or if the districts did not cover all
 of our units (e.g. if our units included parts of the Atlantic Ocean but the
 districts did not), then we would have units with NA assignments that we would
-need to make decisions about.
+need to make decisions about.  See [the `maup` documentation](https://github.com/mggg/maup/blob/master/README.md#prorating-data-when-units-do-not-nest-neatly)
+for more information about how to handle such cases.
 
 We'll save the assignment in a column of our `units` GeoDataFrame:
 
