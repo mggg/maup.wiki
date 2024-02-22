@@ -1,7 +1,5 @@
 # Using `maup` to import a real-life plan in GerryChain
 
-> :warning: **Warning:** These documents are out-of-date. Please proceed with caution.
-
 To generate an ensemble of districting plans using GerryChain, we need a
 starting point for our Markov chain. GerryChain gives you functions like
 `recursive_tree_part` to generate such plans from scratch, but you may want to
