@@ -13,8 +13,8 @@ spatial data operations with redistricting data. We'll use this package to
 assign our basic geographic units to the districts in the plan we're interested
 in. Our steps are:
 
--   Download shapefile of the districting plan we're interested in and the basic units that we want to use,
--   Use `maup` to assign the our basic units to the districts in that plan, and
+-   Download shapefiles of the districting plan we're interested in and the basic units that we want to use,
+-   Use `maup` to assign the basic units to the districts in that plan, and
     then
 -   Create a GerryChain Partition using that assignment.
 
