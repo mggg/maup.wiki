@@ -38,17 +38,7 @@ TIGER/Line files on the U.S. Census Bureau's website and load them into Python a
 
 ## Getting the assignment
 
-Now we can use `maup` to assign our units to districts. See
-[the `maup` documentation](https://github.com/mggg/maup/blob/master/README.md#assigning-precincts-to-districts)
-for another example and more information.
-
-First we'll load our units as a GeoDataFrame:
-
-```python
->>> units = geopandas.read_file("zip://./BG25.zip")
-```
-
-Now we'll use `maup.assign` to get an assignment from units to districts:
+Now we can use `maup` to assign our units to districts. 
 
 ```python
 >>> assignment = maup.assign(units, districts)
@@ -86,6 +76,13 @@ Now let's repeat the `maup.assign` command:
 
 Now it runs without producing the warning message! 🎉 
 
+We'll save the assignment in a column of our `units` GeoDataFrame:
+
+```python
+>>> units["SENDIST"] = assignment
+```
+
+
 Let's use the [pandas](http://pandas.pydata.org/) `.isna()` method to see if we
 have any units that could not be assigned to districts:
 
@@ -98,14 +95,11 @@ This means that every unit was successfully assigned. If our basic units were
 too large to get a meaningful assignment, or if the districts did not cover all
 of our units (e.g. if our units included parts of the Atlantic Ocean but the
 districts did not), then we would have units with NA assignments that we would
-need to make decisions about.  See [the `maup` documentation](https://github.com/mggg/maup/blob/master/README.md#prorating-data-when-units-do-not-nest-neatly)
-for more information about how to handle such cases.
+need to make decisions about.  
 
-We'll save the assignment in a column of our `units` GeoDataFrame:
+See [the main `maup` documentation page](https://github.com/mggg/maup/blob/master/README.md#) for another example and more information, including how to handle cases where smaller units do not nest cleanly into larger units such as districts. 
 
-```python
->>> units["SENDIST"] = assignment
-```
+
 
 ## Creating a `Partition` with the real-life assignment
 
