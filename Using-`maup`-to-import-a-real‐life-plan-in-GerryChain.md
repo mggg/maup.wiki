@@ -29,7 +29,7 @@ in. Our steps are:
 For this guide, we'll assign Massachusetts's 2020 block groups to the 2022
 Massachusetts State Senate districting plan. We can use
 [geopandas](https://geopandas.org) to download the shapefiles that we need straight from the
-TIGER/Line files on the U.S. Census Bureau's website:
+TIGER/Line files on the U.S. Census Bureau's website and load them into Python as GeoDataFrames:
 
 ```python
 >>> districts = geopandas.read_file("https://www2.census.gov/geo/tiger/TIGER2022/SLDU/tl_2022_25_sldu.zip")
