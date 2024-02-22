@@ -36,9 +36,10 @@ TIGER/Line files on the U.S. Census Bureau's website and load them into Python a
 >>> units = geopandas.read_file("https://www2.census.gov/geo/tiger/TIGER2022/BG/tl_2022_25_bg.zip")
 ```
 
-Side note: These shapefiles and the GeoDataFrames that we have created from them contain only basic information 
+**Side note:** These shapefiles and the GeoDataFrames that we have created from them contain only basic information 
 about the geographies of the underlying units.  It is often important to incorporate additional information about
 population, election data, etc.  See [the main `maup` documentation page](https://github.com/mggg/maup/blob/master/README.md#) for examples of how to aggregate/disaggregate such data between different units to get all the data that you need into a single GeoDataFrame.
+It is best to do this **before** building the GerryChain Graph object in the [Creating a `Partition` with the real-life assignment](#creating-a-`Partition`-with-the-real-life-assignment) section below.
 
 
 
