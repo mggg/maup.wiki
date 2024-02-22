@@ -24,7 +24,7 @@ in. Our steps are:
 >>> import matplotlib.pyplot as plt
 ```
 
-## Downloading a plan
+## Downloading shapefiles
 
 For this guide, we'll assign Massachusetts's 2020 block groups to the 2022
 Massachusetts State Senate districting plan. We can use
