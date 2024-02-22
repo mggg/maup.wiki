@@ -111,11 +111,22 @@ See [the main `maup` documentation page](https://github.com/mggg/maup/blob/maste
 ## Creating a `Partition` with the real-life assignment
 
 Now we are ready to use this assignment in GerryChain. We'll start by building the GerryChain 
-Graph object that records adjacency information between our basic units:
+Graph object that records adjacency information between our basic units
 
 ```python
 >>> from gerrychain import Graph, Partition
 >>> graph = Graph.from_geodataframe(units)
+```
+
+For larger GeoDataFrames, building this Graph object can take awhile!  Once you have built it, you may want to save it as a 
+.json file:
+
+```python
+>>> graph.to_json("./BG_graph.json")
+```
+Then you can read it in again later as
+```python
+graph = Graph.from_json("./BG_graph.json")
 ```
 
 Each node of this graph represents one basic unit, and the node contains all the information about that unit 
@@ -142,10 +153,9 @@ that was contained in the GeoDataFrame for the units.  For example, here is the 
 
 ```
 
-
-
-In order to get this assignment onto the graph, we need to match the nodes of
-our graph to the geometries in `units` by their GEOIDs. We can use the `graph`
+**Side note:** If we happened to have a preexisting graph and we need to add the district assignments
+to the units, we would need to match the nodes of
+our graph to the geometries in `units` by their GEOIDs. We could use the Graph
 object's `.join()` method to do this matching automatically:
 
 ```python
@@ -153,10 +163,10 @@ object's `.join()` method to do this matching automatically:
 ```
 
 The `left_index` and `right_index` arguments tell the `.join()` method to use
-the `GEOID10` node attribute and the `GEOID10` column of `units` to match the
+the `GEOID` node attribute and the `GEOID` column of `units` to match the
 records in `units` to the nodes of our graph.
 
-Now `graph` has a node attribute called `SENDIST` that we can use to create a
+Now we use the Graph node attribute called `SENDIST` to create a
 Partition:
 
 ```python
