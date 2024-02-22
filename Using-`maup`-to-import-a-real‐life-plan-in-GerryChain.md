@@ -173,7 +173,7 @@ Partition:
 >>> real_life_plan = Partition(graph, "SENDIST")
 ```
 
-To check our work, let's plot the `real_life_plan` using the Partition's
+To check our work, let's plot the `real_life_plan` on the units using the Partition's
 `.plot()` method:
 
 ```python
@@ -203,7 +203,7 @@ actually referred to the same block groups.
 
 You also might run into problems when you go to run a Markov chain using the
 partition we made. If the districts are not contiguous with respect to your
-underlying graph, you would want to add edges (within reason) to make the graph
+underlying graph, you would need to add edges (within reason) to make the graph
 agree with the notion of contiguity that the real-life plan uses. See [What to
 do about islands and connectivity](https://gerrychain.readthedocs.io/en/latest/user/islands.html)
 for a guide to handling those types of issues.
