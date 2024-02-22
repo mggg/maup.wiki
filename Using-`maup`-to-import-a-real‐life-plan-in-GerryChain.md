@@ -61,7 +61,7 @@ Geometry is in a geographic CRS. Results from 'area' are likely incorrect. Use '
 
 ```
 
-This is because shapefiles from the Census Bureau all use a ``geographic" coordinate projection, using latitude/longitude coordinates to represent the locations of points.  These coordinates are too coarse for many geometric operations (e.g., accurate computations of lengths and areas), so it is recommended (but not required!) to convert to a "non-geographic" coordinate projection better suited for such computations.  One option is to reproject to a suitable UTM (Universal Transverse Mercator) projection via 
+This is because shapefiles from the Census Bureau all use a "geographic" coordinate projection, using latitude/longitude coordinates to represent the locations of points.  These coordinates are too coarse for many geometric operations (e.g., accurate computations of lengths and areas), so it is recommended (but not required!) to convert to a "non-geographic" coordinate projection better suited for such computations.  One option is to reproject to a suitable UTM (Universal Transverse Mercator) projection via 
 
 ```python
 >>> districts = districts.to_crs(districts.estimate_utm_crs())
