@@ -74,7 +74,7 @@ Now let's repeat the `maup.assign` command:
 >>> assignment = maup.assign(units, districts)
 ```
 
-Now it runs without producing the warning message! 🎉 
+And now it runs without producing the warning message! 🎉 
 
 We'll save the assignment in a column of our `units` GeoDataFrame:
 
