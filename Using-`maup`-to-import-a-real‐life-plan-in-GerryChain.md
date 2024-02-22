@@ -153,8 +153,8 @@ that was contained in the GeoDataFrame for the units.  For example, here is the 
 
 ```
 
-**Side note:** If we happened to have a preexisting graph and we need to add the district assignments
-to the units, we would need to match the nodes of
+**Side note:** If we happened to have a preexisting unit graph and we needed to add the district assignments
+to the nodes of the graph, we would need to match the nodes of
 our graph to the geometries in `units` by their GEOIDs. We could use the Graph
 object's `.join()` method to do this matching automatically:
 
