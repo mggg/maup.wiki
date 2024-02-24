@@ -1,19 +1,17 @@
 # What to do about islands and connectivity
 
-> :warning: **Warning:** These documents are out-of-date. Please proceed with caution.
-
-
 When you create or load a graph, you may have see a warning about islands, like
-this one for Massachusetts:
+this one for Massachusetts's 2016 voting precincts:
 
 ```python
 >>> from gerrychain import Graph
->>> graph = Graph.from_json("./Block_Groups/BG25.json")
-graph.py:216: UserWarning: Found islands (degree-0 nodes). Indices of islands: {2552, 3107}
-    "Found islands (degree-0 nodes). Indices of islands: {}".format(islands)
+>>> precincts = geopandas.read_file("https://github.com/mggg-states/MA-shapefiles/raw/master/MA_precincts_12_16.zip")
+>>> graph = Graph.from_geodataframe(precincts)
+graph.py:388: UserWarning: Found islands (degree-0 nodes). Indices of islands: {836, 1278}
+  warnings.warn(
 ```
 
-This warning is telling you that there are a couple nodes (2552, 3107) that have
+This warning is telling you that there are a couple of nodes (836, 1278) that have
 no neighbors---that is, they are completely disconnected from the rest of the
 graph. In addition to these nodes without neighbors, we can also have a whole
 cluster of nodes that is disconnected from the rest of the graph.
@@ -28,7 +26,9 @@ connected---starting with a disconnected graph can lead to mysterious
 These islands and disconnected components show up when there are actual
 geographic islands, or (for example) when there is a unit that is connected to
 the mainland by a bridge but whose official boundary in the shapefile does not
-touch the mainland's boundary.
+touch the mainland's boundary.  If we plot the shapefile, we can see the problem:
+
+
 
 This notebook will show you how to diagnose these contiguity problems, and will
 give you a few different strategies for dealing with islands and disconnected
