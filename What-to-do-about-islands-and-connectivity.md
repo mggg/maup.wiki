@@ -1,12 +1,14 @@
 # What to do about islands and connectivity
 
 When you create or load a graph, you may have see a warning about islands, like
-this one for Massachusetts's 2016 voting precincts:
+this one for Massachusetts's 2016 voting precincts.  First we download the shapefile
+into a GeoDataFrame called "precincts_df" and then build the Graph object "precincts_graph"
+from the GeoDataFrame.
 
 ```python
 >>> from gerrychain import Graph
->>> precincts = geopandas.read_file("https://github.com/mggg-states/MA-shapefiles/raw/master/MA_precincts_12_16.zip")
->>> graph = Graph.from_geodataframe(precincts)
+>>> precincts_df = geopandas.read_file("https://github.com/mggg-states/MA-shapefiles/raw/master/MA_precincts_12_16.zip")
+>>> precincts_graph = Graph.from_geodataframe(precincts_df)
 graph.py:388: UserWarning: Found islands (degree-0 nodes). Indices of islands: {836, 1278}
   warnings.warn(
 ```
@@ -32,9 +34,9 @@ touch the mainland's boundary.  If we plot the shapefile, we can see the problem
 >>> import matplotlib.pyplot as plt
 >>>
 >>> # Change the projection so we can plot it:
->>> precincts.to_crs(precincts.estimate_utm_crs(), inplace=True)
+>>> precincts_df.to_crs(precincts_df.estimate_utm_crs(), inplace=True)
 >>>
->>> precincts.plot(figsize=(10, 10))
+>>> precincts_df.plot(figsize=(10, 10))
 >>> plt.axis('off')
 >>> plt.show()
 ```
@@ -50,10 +52,10 @@ ensembles of districting plans.
 
 The first step in the process is to figure out what is going on. To see the node
 IDs of the islands that GerryChain warned us about, we can inspect
-`graph.islands`:
+`precincts_graph.islands`:
 
 ```python
->>> islands = graph.islands
+>>> islands = precincts_graph.islands
 >>> islands
 {836, 1278}
 ```
@@ -61,13 +63,13 @@ IDs of the islands that GerryChain warned us about, we can inspect
 GerryChain warns you when there are islands, but we'll also want to see if there
 are whole disconnected components of the graph. We can use the
 [NetworkX](https://networkx.github.io) function `connected_components` to do
-this. The `connected_components` function yields the set of node IDs in each
+this. The `connected_components` function yields the set of node indices in each
 connected component of the graph. We'll put these sets into a list, and then
 print out their lengths to see how bad the contiguity situation is:
 
 ```python
 >>> from networkx import is_connected, connected_components
->>> components = list(connected_components(graph))
+>>> components = list(connected_components(precincts_graph))
 >>> [len(c) for c in components]
 [2143, 6, 1, 1]
 ```
@@ -96,13 +98,13 @@ components that are causing us problems:
 >>> problem_components = [c for c in components if len(c) != biggest_component_size]
 >>> for component in problem_components:
 ...     for node in component:
-...         graph.remove_node(node)
+...         precincts_graph.remove_node(node)
 ```
 
 We can verify that our graph is now connected:
 
 ```python
->>> is_connected(graph)
+>>> is_connected(precincts_graph)
 True
 ```
 
@@ -110,7 +112,7 @@ And now we're ready to run a chain! Let's save the graph in a new `.json` file
 so that we don't have to do this fix every time we want to run a chain.
 
 ```python
->>> graph.to_json("./my_graph_with_islands_deleted.json")
+>>> precincts_graph.to_json("./my_graph_with_islands_deleted.json")
 ```
 
 ## Strategy 2: Connect the components manually
@@ -138,7 +140,7 @@ The next step in the process is to open the precinct shapefile in QGIS so we
 can see what's going on. Here is the precinct map again:
 
 ```python
->>> precincts.plot(figsize=(10, 10))
+>>> precincts_df.plot(figsize=(10, 10))
 >>> plt.axis('off')
 >>> plt.show()
 ```
@@ -154,13 +156,14 @@ First we'll collect the NAMEs of all of the nodes and use them to highlight the
 precincts that we need to connect.
 
 ```python
->>> components = list(connected_components(graph))
+>>> components = list(connected_components(precincts_graph))
 >>> [len(c) for c in components]
 [2143, 6, 1, 1]
 >>> biggest_component_size = max(len(c) for c in components)
 >>> problem_components = [c for c in components if len(c) != biggest_component_size]
 >>> problem_nodes = [node for component in problem_components for node in component]
->>> problem_geoids = [graph.nodes[node]["NAME"] for node in problem_nodes]
+>>> problem_ids = [precincts_graph.nodes[node]["NAME"] for node in problem_nodes]
+>>> problem_ids
 ['Edgartown Town Precinct 1',
  'Chilmark Town Precinct 1',
  'Oak Bluffs Town Precinct 1',
@@ -169,8 +172,8 @@ precincts that we need to connect.
  'West Tisbury Town Precinct 1',
  'Gosnold Town Precinct 1',
  'Nantucket Precinct 1']
->>> is_a_problem = precincts["NAME"].isin(problem_geoids)
->>> precincts.plot(column=is_a_problem, figsize=(10, 10))
+>>> is_a_problem = precincts["NAME"].isin(problem_ids)
+>>> precincts_df.plot(column=is_a_problem, figsize=(10, 10), cmap='viridis')
 >>> plt.axis('off')
 >>> plt.show()
 ```
@@ -181,17 +184,19 @@ We can do the same thing in QGIS by using the "Select by Expression" feature
 with an expression like this:
 
 ```
-"GEOID10" in (
- '250092215001',
- '250092216001',
- '250092214003',
- '250092213001',
- '250092214002',
- '250092215002', ...
+"NAME" in (
+ 'Edgartown Town Precinct 1',
+ 'Chilmark Town Precinct 1',
+ 'Oak Bluffs Town Precinct 1',
+ 'Tisbury Town Precinct 1',
+ 'Aquinnah Town Precinct 1',
+ 'West Tisbury Town Precinct 1',
+ 'Gosnold Town Precinct 1',
+ 'Nantucket Precinct 1'
 )
 ```
 
-where we've copied and pasted the GEOIDs from our `problem_geoids` variable into
+where we've copied and pasted the NAMEs from our `problem_ids` variable into
 the `...` part between the parentheses.
 
 Then click "Select features" and you should see these same features highlighted
@@ -202,12 +207,12 @@ on the map.
 Now comes the fun part! We want to identify some edges that we can add to make
 the graph connected. To do this, we want to:
 
--   Zoom into the areas where these disconnected block groups (highlighted in
+-   Zoom into the areas where these disconnected precincts (highlighted in
     yellow) are close to block groups in the main connected component (in
     purple)
 -   Use the "Identify features" tool to inspect the attributes of the yellow and
     purple block groups that we want to connect
--   Copy the `"GEOID10"` attribute values for both of the units we want to
+-   Copy the `"NAME"` attribute values for both of the units we want to
     connect
 
 Once we have these GEOIDs, we can find the corresponding nodes in the graph and
