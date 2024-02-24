@@ -28,7 +28,18 @@ geographic islands, or (for example) when there is a unit that is connected to
 the mainland by a bridge but whose official boundary in the shapefile does not
 touch the mainland's boundary.  If we plot the shapefile, we can see the problem:
 
+```python
+>>> import matplotlib.pyplot as plt
+>>>
+>>> # Change the projection so we can plot it:
+>>> precincts.to_crs(precincts.estimate_utm_crs(), inplace=True)
+>>>
+>>> precincts.plot(figsize=(10, 10))
+>>> plt.axis('off')
+>>> plt.show()
+```
 
+![png](https://github.com/peterrrock2/Images_Outside_Repos/blob/main/output_22_0.png?raw=true)
 
 This notebook will show you how to diagnose these contiguity problems, and will
 give you a few different strategies for dealing with islands and disconnected
@@ -44,7 +55,7 @@ IDs of the islands that GerryChain warned us about, we can inspect
 ```python
 >>> islands = graph.islands
 >>> islands
-{2552, 3107}
+{836, 1278}
 ```
 
 GerryChain warns you when there are islands, but we'll also want to see if there
@@ -58,12 +69,12 @@ print out their lengths to see how bad the contiguity situation is:
 >>> from networkx import is_connected, connected_components
 >>> components = list(connected_components(graph))
 >>> [len(c) for c in components]
-[4922, 25, 19, 11, 1, 1]
+[2143, 6, 1, 1]
 ```
 
-We have one big component with 4922 nodes. The two components with 1 node are
-the islands that GerryChain warned us about. Then we also have another few
-disconnected components with 25, 19, and 11 nodes each.
+We have one big component with 2143 nodes. The two components with 1 node are
+the islands that GerryChain warned us about. Then we also have another
+disconnected component with 6 nodes.
 
 To fix these problems, we have two options. The first strategy is to just delete
 these disconnected components, and do our analysis on the big connected
@@ -75,7 +86,7 @@ The second strategy is to manually add edges to the graph to connect all of the
 disconnected components. This is more involved but will give you a much better
 graph for your analysis.
 
-## Strategy 1: delete the problem components
+## Strategy 1: Delete the problem components
 
 For the quick and very dirty route, we can just delete all of the nodes in
 components that are causing us problems:
@@ -102,7 +113,7 @@ so that we don't have to do this fix every time we want to run a chain.
 >>> graph.to_json("./my_graph_with_islands_deleted.json")
 ```
 
-## Strategy 2: connect the components manually
+## Strategy 2: Connect the components manually
 
 Deleting the problem components will make it easier for your code to run, but we
 should not use this method when we actually care about the results we are
@@ -110,7 +121,7 @@ getting. Deleting nodes from the graph also deletes all the people who live in
 those nodes, which is strictly not OK, morally speaking. For a better, more
 laborious solution, we will:
 
--   Use QGIS to open the Shapefile that our graph was made from
+-   Use QGIS to open the shapefile that our graph was made from
 -   Examine the disconnected components in QGIS, and
 -   Judiciously add edges to the graph to make it connected.
 
@@ -121,28 +132,13 @@ should all of the Hawaiian islands be connected to one another, or connected in
 a chain from east to west? Should the upper peninsula of Michigan connect to the
 lower pensinsula only at the Mackinac bridge, or all along the coast?
 
-### Downloading the shapefile
-
-This graph was made from census block groups. We can use
-[geopandas](https://geopandas.org) to open the zipped Shapefile.
-
-```python
->>> df = geopandas.read_file("zip://BG25.zip")
-```
-
 ### Inspecting the disconnected components
 
-The next step in the process is to open the block group Shapefile in QGIS so we
-can see what's going on. For the purposes of this Jupyter notebook, we'll plot
-our GeoDataFrame `df`.
+The next step in the process is to open the precinct shapefile in QGIS so we
+can see what's going on. Here is the precinct map again:
 
 ```python
->>> import matplotlib.pyplot as plt
->>>
->>> # Change the projection so we can plot it:
->>> df.to_crs({"init": "epsg:26986"}, inplace=True)
->>>
->>> df.plot(figsize=(10, 10))
+>>> precincts.plot(figsize=(10, 10))
 >>> plt.axis('off')
 >>> plt.show()
 ```
@@ -150,33 +146,31 @@ our GeoDataFrame `df`.
 ![png](https://github.com/peterrrock2/Images_Outside_Repos/blob/main/output_22_0.png?raw=true)
 
 It's not immediately clear from this plot where the disconnected components are.
-But we can use our adjacency graph to get the GEOIDs of the disconnected nodes,
+But we can use our adjacency graph to get the identifiers (often located in a column called 
+something like "GEOID", but in this example located in a column called "NAME") of the disconnected nodes,
 which we can then highlight using QGIS (or geopandas).
 
-Let's load our graph in again and verify that it's not connected.
-
-```python
->>> graph = Graph.from_json("./Block_Groups/BG25.json")
-graph.py:216: UserWarning: Found islands (degree-0 nodes). Indices of islands: {2552, 3107}
-    "Found islands (degree-0 nodes). Indices of islands: {}".format(islands)
->>> is_connected(graph)
-False
-```
-
-Now we'll collect the GEOIDs of all of the nodes and use them to highlight the
-block groups that we need to connect.
+First we'll collect the NAMEs of all of the nodes and use them to highlight the
+precincts that we need to connect.
 
 ```python
 >>> components = list(connected_components(graph))
 >>> [len(c) for c in components]
-[4922, 25, 19, 11, 1, 1]
+[2143, 6, 1, 1]
 >>> biggest_component_size = max(len(c) for c in components)
 >>> problem_components = [c for c in components if len(c) != biggest_component_size]
 >>> problem_nodes = [node for component in problem_components for node in component]
->>> problem_geoids = [graph.nodes[node]["GEOID10"] for node in problem_nodes]
->>>
->>> is_a_problem = df["GEOID10"].isin(problem_geoids)
->>> df.plot(column=is_a_problem, figsize=(10, 10))
+>>> problem_geoids = [graph.nodes[node]["NAME"] for node in problem_nodes]
+['Edgartown Town Precinct 1',
+ 'Chilmark Town Precinct 1',
+ 'Oak Bluffs Town Precinct 1',
+ 'Tisbury Town Precinct 1',
+ 'Aquinnah Town Precinct 1',
+ 'West Tisbury Town Precinct 1',
+ 'Gosnold Town Precinct 1',
+ 'Nantucket Precinct 1']
+>>> is_a_problem = precincts["NAME"].isin(problem_geoids)
+>>> precincts.plot(column=is_a_problem, figsize=(10, 10))
 >>> plt.axis('off')
 >>> plt.show()
 ```
