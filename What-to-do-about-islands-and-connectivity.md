@@ -220,68 +220,66 @@ add that edge. For the Massachusetts example, here are two GEOIDs of nodes that
 I want to connect that I found in QGIS:
 
 ```python
->>> purple_geoid = "250010149001"
->>> yellow_geoid = "250072004006"
+>>> purple_nameid = "Falmouth Town Precinct 1"
+>>> yellow_nameid = "Gosnold Town Precinct 1"
 ```
 
-Next, we find the corresponding node using this GEOID. Let's write a function to
+Next, we find the corresponding node using this NAME. Let's write a function to
 do this to save some mental space:
 
 ```python
->>> def find_node_by_geoid(geoid, graph=graph):
+>>> def find_node_by_nameid(nameid, graph=precincts_graph):
 >>>     for node in graph:
-...         if graph.nodes[node]["GEOID10"] == geoid:
+...         if graph.nodes[node]["NAME"] == nameid:
 ...             return node
 ```
 
 ```python
->>> purple_node = find_node_by_geoid(purple_geoid)
->>> yellow_node = find_node_by_geoid(yellow_geoid)
+>>> purple_node = find_node_by_nameid(purple_nameid)
+>>> yellow_node = find_node_by_nameid(yellow_nameid)
 >>> purple_node, yellow_node
-(955, 2552)
+(755, 836)
 ```
 
-And now we can finally add the edge `(955, 2552)` to connect these nodes:
+And now we can finally add the edge `(755, 836)` to connect these nodes:
 
 ```python
->>> graph.add_edge(purple_node, yellow_node)
+>>> precincts_graph.add_edge(purple_node, yellow_node)
 ```
 
 Let's use `connected_components` to see if we've made our graph more connected.
 
 ```python
->>> [len(c) for c in connected_components(graph)]
-[4923, 25, 19, 11, 1]
+>>> [len(c) for c in connected_components(precincts_graph)]
+[2144, 6, 1]
 ```
 
 Yay! We've connected one of the islands that GerryChain warned us about. Now
 we'll repeat this process of adding edges until the graph only has one connected
 component.
 
-Here are all the pairs of GEOIDs that I found that I wanted to connect:
+Here are the remaining pairs of NAMEs that I found that I wanted to connect:
 
 ```python
->>> geoids_i_found = [
-...     ("250072004001", "250072004006"),
-...     ("250072003001", "250199503071"),
-...     ("250092218002", "250092219022"),
-...     ("250259901010", "250251803013")
+>>> nameids_i_found = [
+...     ("Nantucket Precinct 1", "Edgartown Town Precinct 1"),
+...     ("Aquinnah Town Precinct 1", "Gosnold Town Precinct 1")
 ... ]
 ```
 
 Let's add them:
 
 ```python
->>> edges_to_add = [(find_node_by_geoid(u), find_node_by_geoid(v)) for u, v in geoids_i_found]
+>>> edges_to_add = [(find_node_by_nameid(u), find_node_by_nameid(v)) for u, v in nameids_i_found]
 >>> for u, v in edges_to_add:
-...     graph.add_edge(u, v)
+...     precincts_graph.add_edge(u, v)
 ```
 
 And let's verify that the graph is connected:
 
 ```python
->>> assert len(list(connected_components(graph))) == 1
->>> is_connected(graph)
+>>> assert len(list(connected_components(precincts_graph))) == 1
+>>> is_connected(precincts_graph)
 True
 ```
 
