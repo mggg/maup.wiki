@@ -172,7 +172,7 @@ precincts that we need to connect.
  'West Tisbury Town Precinct 1',
  'Gosnold Town Precinct 1',
  'Nantucket Precinct 1']
->>> is_a_problem = precincts["NAME"].isin(problem_ids)
+>>> is_a_problem = precincts_df["NAME"].isin(problem_ids)
 >>> precincts_df.plot(column=is_a_problem, figsize=(10, 10), cmap='viridis')
 >>> plt.axis('off')
 >>> plt.show()
