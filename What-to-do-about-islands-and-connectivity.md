@@ -302,14 +302,15 @@ a function `contiguous_components` that takes a Partition and returns the
 contiguous components of each district.
 
 Here's how we can find those components, using a random example plan with 2
-districts for Massachusetts, just to see what a discontiguous plan looks like:
+districts for Massachusetts, just to see what a (very!) discontiguous plan looks like:
 
 ```python
 >>> from gerrychain.constraints.contiguity import contiguous_components, contiguous
 >>> from gerrychain import Partition
+>>> from random import random
 >>> assignment = {}
 >>> for node in graph:
-...    if float(graph.nodes[node]["INTPTLAT10"]) < 42.356767:
+...    if random() < 0.5:
 ...        assignment[node] = 0
 ...    else:
 ...        assignment[node] = 1
@@ -322,12 +323,16 @@ the two contiguous components:
 ```python
 >>> contiguous(discontiguous_plan)
 False
->>> contiguous_components(discontiguous_plan)
-{0: [<Graph [2960 nodes, 7889 edges]>,
-  <Graph [1 nodes, 0 edges]>,
-  <Graph [1 nodes, 0 edges]>],
- 1: [<Graph [2010 nodes, 5422 edges]>, <Graph [7 nodes, 15 edges]>]}
+>>> for key in contiguous_components(discontiguous_plan).keys():
+...    print(key, len(contiguous_components(discontiguous_plan)[key]))
+0 90
+1 97
+>>> discontiguous_plan.plot(precincts_df, figsize=(10, 10), cmap="tab20")
+>>> plt.axis('off')
+>>> plt.show()
 ```
+
+![png](https://github.com/peterrrock2/Images_Outside_Repos/blob/main/output_40_0.png?raw=true)
 
 For any district with more than one contiguous component, you'll want to do the
 exact same process that we did with the overall graph above: add edges until
