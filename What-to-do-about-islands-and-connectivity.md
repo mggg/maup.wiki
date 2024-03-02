@@ -7,6 +7,7 @@ from the GeoDataFrame.
 
 ```python
 >>> from gerrychain import Graph
+>>> import geopandas# # 
 >>> precincts_df = geopandas.read_file("https://github.com/mggg-states/MA-shapefiles/raw/master/MA_precincts_12_16.zip")
 >>> precincts_graph = Graph.from_geodataframe(precincts_df)
 graph.py:388: UserWarning: Found islands (degree-0 nodes). Indices of islands: {836, 1278}
@@ -307,14 +308,15 @@ districts for Massachusetts, just to see what a (very!) discontiguous plan looks
 ```python
 >>> from gerrychain.constraints.contiguity import contiguous_components, contiguous
 >>> from gerrychain import Partition
->>> from random import random
+>>> import random
+>>> random.seed(0)
 >>> assignment = {}
->>> for node in graph:
-...    if random() < 0.5:
+>>> for node in precincts_graph:
+...    if random.random() < 0.5:
 ...        assignment[node] = 0
 ...    else:
 ...        assignment[node] = 1
->>> discontiguous_plan = Partition(graph, assignment)
+>>> discontiguous_plan = Partition(precincts_graph, assignment)
 ```
 
 Now we'll verify that the plan does not pass our contiguity test, and examine
