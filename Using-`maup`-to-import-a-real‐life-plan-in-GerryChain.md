@@ -133,7 +133,7 @@ that was contained in the GeoDataFrame for the units.  For example, here is the 
 ```python
 >>> graph.nodes[0]
 {'boundary_node': False,
- 'area': 1054008.1312116182,
+ 'area': 1054008.1312115968,
  'STATEFP': '25',
  'COUNTYFP': '027',
  'TRACTCE': '728200',
@@ -146,7 +146,6 @@ that was contained in the GeoDataFrame for the units.  For example, here is the 
  'AWATER': 0,
  'INTPTLAT': '+42.3265093',
  'INTPTLON': '-071.8222284',
- 'geometry': <POLYGON ((266928.583 4690481.844, 266939.466 4690590.763, 266943.373 469063...>,
  'SENDIST': 33}
 
 ```
@@ -157,7 +156,7 @@ _our graph to the geometries in `units` by their GEOIDs. We could use the Graph_
 _object's `.join()` method to do this matching automatically:_
 
 ```python
->>> graph.join(units, columns=["SENDIST"], left_index="GEOID10", right_index="GEOID10")
+>>> graph.join(units, columns=["SENDIST"], left_index="GEOID", right_index="GEOID")
 ```
 
 _The `left_index` and `right_index` arguments tell the `.join()` method to use_
